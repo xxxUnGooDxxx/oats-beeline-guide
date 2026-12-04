@@ -2129,14 +2129,44 @@ function filterInventory() {
 $('query').addEventListener('input',filterInventory);
 $('group-filter').addEventListener('change',filterInventory);
 document.querySelector('.skip').addEventListener('click',event => {event.preventDefault();main.focus()});
+
+function followSlideArrow(id) {
+  const hash = $(id).hash;
+  if (!hash) return false;
+  location.hash = hash;
+  return true;
+}
+
+let swipeStart = null;
+document.addEventListener('touchstart',event => {
+  swipeStart = null;
+  if (event.touches.length!==1 || viewer.open || window.visualViewport?.scale>1) return;
+  if (!features[position]?.contains(event.target) || event.target.closest('a,button,input,select,textarea,.like-tip')) return;
+  const {clientX,clientY} = event.touches[0];
+  swipeStart = {clientX,clientY};
+},{passive:true});
+main.addEventListener('touchmove',event => {
+  if (!swipeStart) return;
+  const touch = event.touches[0];
+  const dx = Math.abs(touch.clientX-swipeStart.clientX);
+  const dy = Math.abs(touch.clientY-swipeStart.clientY);
+  if (dy>12 && dy>=dx) swipeStart = null;
+},{passive:true});
+main.addEventListener('touchcancel',() => {swipeStart = null},{passive:true});
+main.addEventListener('touchend',event => {
+  const start = swipeStart;
+  swipeStart = null;
+  if (!start || viewer.open || !features[position]?.contains(event.target)) return;
+  const end = event.changedTouches[0];
+  const dx = end.clientX-start.clientX;
+  const dy = end.clientY-start.clientY;
+  if (Math.abs(dx)>=48 && Math.abs(dx)>1.5*Math.abs(dy)) followSlideArrow(dx<0 ? 'next' : 'prev');
+},{passive:true});
+
 document.addEventListener('keydown',event => {
   if (viewer.open || position<0 || event.altKey || event.ctrlKey || event.metaKey || event.target.closest?.('input,select,textarea,[contenteditable=true]')) return;
-  const direction = event.key==='ArrowRight' ? 1 : event.key==='ArrowLeft' ? -1 : 0;
-  const target = direction===1 && position===features.length-1 ? $('shortlist') : features[position+direction];
-  if (direction && target) {
-    event.preventDefault();
-    location.hash = target.id;
-  }
+  const arrow = event.key==='ArrowRight' ? 'next' : event.key==='ArrowLeft' ? 'prev' : null;
+  if (arrow && followSlideArrow(arrow)) event.preventDefault();
 });
 window.addEventListener('hashchange',() => showView(true));
 
