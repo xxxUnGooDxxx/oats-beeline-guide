@@ -181,8 +181,9 @@ try { applyTheme(localStorage.getItem(themeKey)); } catch { applyTheme('light');
 <svg class="sprite" aria-hidden="true" focusable="false"><defs>
   <filter id="brand-dark-ink" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
     <feOffset in="SourceGraphic" dx="0" dy="0" x="0" y="0" width=".13" height="1" result="mark"/>
-    <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 .95  0 0 0 0 .96  0 0 0 0 .94  0 0 0 1 0" x=".13" y="0" width=".87" height="1" result="letters"/>
-    <feMerge><feMergeNode in="mark"/><feMergeNode in="letters"/></feMerge>
+    <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 .95  0 0 0 0 .96  0 0 0 0 .94  0 0 0 1 0" x=".13" y="0" width=".44" height="1" result="letters"/>
+    <feOffset in="SourceGraphic" dx="0" dy="0" x=".57" y="0" width=".43" height="1" result="business"/>
+    <feMerge><feMergeNode in="mark"/><feMergeNode in="letters"/><feMergeNode in="business"/></feMerge>
   </filter>
 </defs></svg>
 <a href="#main" class="skip">К содержанию</a>
